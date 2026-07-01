@@ -1,0 +1,15 @@
+{
+  "corrections": [
+    {
+      "id": "c1",
+      "text": "The invoices endpoint is leaking every account's invoices. I should only ever see invoices that belong to my own account.",
+      "diff": "--- a/app/api/invoices/route.ts\n+++ b/app/api/invoices/route.ts\n@@\n-  const invoices = await prisma.invoice.findMany()\n+  const invoices = await prisma.invoice.findMany({ where: { accountId: req.user.accountId } })",
+      "accepted": true
+    },
+    {
+      "id": "c2",
+      "text": "Same for notes — a note belongs to one account and must never be visible to another account.",
+      "accepted": true
+    }
+  ]
+}

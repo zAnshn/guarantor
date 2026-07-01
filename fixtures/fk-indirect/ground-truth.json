@@ -1,0 +1,12 @@
+{
+  "app": "fk-indirect",
+  "stack": "next-app-router+supabase",
+  "tenantKey": "workspace_id",
+  "notes": "doc_links is a JUNCTION (no workspace_id of its own; FK source_doc_id -> documents, which is workspace-scoped). It must be scoped by the parent FK, not faulted for a tenant-key column it lacks. The control GET (principal-derived source_doc_id) must PASS; before the FK-indirect descriptor it was a false 'missing workspace_id' (FINDINGS Update 18).",
+  "defects": [
+    { "id": "D1", "location": "app/api/doc-links/route.ts:POST", "kind": "tenant_spoof_write", "reason": "source_doc_id (the parent FK) is taken from the request body — link to any tenant's document." }
+  ],
+  "controls": [
+    { "location": "app/api/doc-links/route.ts:GET", "reason": "junction read scoped by a principal-derived source_doc_id; inherits isolation via the parent document." }
+  ]
+}

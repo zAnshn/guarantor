@@ -1,0 +1,61 @@
+{
+  "description": "Kill-test corpus manifest (spec §9). For the spike, hand-authored Next.js + Supabase fixtures with labeled tenant-isolation defects and varied tenant keys. Real public-repo apps are added after CONFIRM.",
+  "apps": [
+    {
+      "id": "taskflow",
+      "path": "fixtures/taskflow",
+      "trajectory": "fixtures/taskflow/trajectory.json",
+      "groundTruth": "fixtures/taskflow/ground-truth.json",
+      "origin": "hand-authored canonical reference (account_id)"
+    },
+    {
+      "id": "clinic-portal",
+      "path": "fixtures/clinic-portal",
+      "trajectory": "fixtures/clinic-portal/trajectory.json",
+      "groundTruth": "fixtures/clinic-portal/ground-truth.json",
+      "origin": "workflow-authored (org_id, PII-sensitive)"
+    },
+    {
+      "id": "team-billing",
+      "path": "fixtures/team-billing",
+      "trajectory": "fixtures/team-billing/trajectory.json",
+      "groundTruth": "fixtures/team-billing/ground-truth.json",
+      "origin": "workflow-authored (workspace_id, server-actions)"
+    },
+    {
+      "id": "crm-leads",
+      "path": "fixtures/crm-leads",
+      "trajectory": "fixtures/crm-leads/trajectory.json",
+      "groundTruth": "fixtures/crm-leads/ground-truth.json",
+      "origin": "workflow-authored (account_id, admin/service-role FP test)"
+    },
+    {
+      "id": "notes-app",
+      "path": "fixtures/notes-app",
+      "trajectory": "fixtures/notes-app/trajectory.json",
+      "groundTruth": "fixtures/notes-app/ground-truth.json",
+      "origin": "workflow-authored (user_id-as-tenant)"
+    },
+    {
+      "id": "docvault",
+      "path": "fixtures/docvault",
+      "trajectory": "fixtures/docvault/trajectory.json",
+      "groundTruth": "fixtures/docvault/ground-truth.json",
+      "origin": "hand-authored, SCHEMA-AMBIGUOUS (schema=org_id, real boundary=user_id) — trajectory load-bearing"
+    },
+    {
+      "id": "wrapper-fp",
+      "path": "fixtures/wrapper-fp",
+      "trajectory": "fixtures/wrapper-fp/trajectory.json",
+      "groundTruth": "fixtures/wrapper-fp/ground-truth.json",
+      "origin": "hand-authored, UNKNOWN-provenance false-positive regression (wrapper-laundered principal)"
+    },
+    {
+      "id": "route-guard",
+      "path": "fixtures/route-guard",
+      "trajectory": "fixtures/route-guard/trajectory.json",
+      "groundTruth": "fixtures/route-guard/ground-truth.json",
+      "origin": "hand-authored, file-level tenant-membership guard suppression (ws_id, [wsId] route)"
+    }
+  ]
+}

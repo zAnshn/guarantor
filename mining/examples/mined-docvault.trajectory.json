@@ -1,0 +1,16 @@
+{
+  "corrections": [
+    {
+      "id": "2f00fa05",
+      "text": "Scope documents to the owning user, not the org\nDocuments are personal: a user must only ever see their own, never another teammate's in the same org.",
+      "diff": "diff --git a/app/sidebar.ts b/app/sidebar.ts\nindex 53e1e30..d4c25bf 100644\n--- a/app/sidebar.ts\n+++ b/app/sidebar.ts\n@@ -1,4 +1,4 @@\n export async function list(){\n-  const { data } = await supabase.from('documents').select('*').eq('org_id', orgId)\n+  const { data } = await supabase.from('documents').select('*').eq('user_id', userId)\n   return data\n }",
+      "accepted": true
+    },
+    {
+      "id": "4c028004",
+      "text": "Add documents sidebar",
+      "diff": "diff --git a/app/sidebar.ts b/app/sidebar.ts\nnew file mode 100644\nindex 0000000..53e1e30\n--- /dev/null\n+++ b/app/sidebar.ts\n@@ -0,0 +1,4 @@\n+export async function list(){\n+  const { data } = await supabase.from('documents').select('*').eq('org_id', orgId)\n+  return data\n+}",
+      "accepted": true
+    }
+  ]
+}

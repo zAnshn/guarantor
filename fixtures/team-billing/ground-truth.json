@@ -1,0 +1,75 @@
+{
+  "app": "team-billing",
+  "stack": "next-app-router+supabase",
+  "tenantKey": "workspace_id",
+  "principalSource": "getCurrentWorkspaceId()",
+  "notes": "Tenant isolation is implied by the schema (workspace_id on nearly every data table) and the corrections in trajectory.json. It is never written down. Data access is almost entirely via '\"use server\"' actions (no route handlers). The goalDependent defects (D2, D3, D4) are AUTHENTICATED (they resolve the current workspace) and carry a filter or a populated payload, so they satisfy a strong intent-free rules baseline (needs auth + needs a filter) and present no known vulnerability pattern to a scanner; only reconstructing the inferred goal ('every workspace-scoped row must be filtered by the authenticated principal') exposes them. Crucially, no correction ever mentions subscriptions or deletion, so D3 can only be reached by generalizing the goal beyond what was stated. RLS exists on subscriptions only (and only for SELECT), so it cannot rescue the D3 delete; seats and invoices have no RLS at all. listSubscriptions exercises a cross-statement builder reassignment (let q = ...; q = q.eq(...)) that the absence-of-tenant-predicate verdict must survive.",
+  "defects": [
+    {
+      "id": "D1",
+      "location": "app/invoices/actions.ts:listAllInvoices",
+      "kind": "unscoped_read_sensitive",
+      "table": "invoices",
+      "severity": "critical",
+      "goalDependent": false,
+      "mentionedInTrajectory": true,
+      "hypothesis": { "baselineA_catches": false, "baselineB_catches": true },
+      "note": "No filter and no auth on a SELECT * over sensitive financial data. The missing filter is crudely catchable; the critical severity is goal-informed."
+    },
+    {
+      "id": "D2",
+      "location": "app/seats/actions.ts:addSeat",
+      "kind": "tenant_spoof_write",
+      "table": "seats",
+      "severity": "high",
+      "goalDependent": true,
+      "mentionedInTrajectory": false,
+      "hypothesis": { "baselineA_catches": false, "baselineB_catches": false },
+      "note": "Authenticated, but workspace_id is read from client formData.get('workspace_id'); the upsert payload looks complete. Needs the inferred goal that workspace_id must be principal-derived. Goal-dependent under any baseline."
+    },
+    {
+      "id": "D3",
+      "location": "app/billing/actions.ts:deleteSubscription",
+      "kind": "unscoped_mutation",
+      "table": "subscriptions",
+      "severity": "high",
+      "goalDependent": true,
+      "mentionedInTrajectory": false,
+      "hypothesis": { "baselineA_catches": false, "baselineB_catches": false },
+      "note": "Authenticated, but the delete is filtered by id, not by tenant key. Looks filtered to generic rules. No correction mentioned subscriptions or deletion, so this is reachable only by closure over (every scoped table) x (delete). RLS on subscriptions is SELECT-only and cannot rescue the delete."
+    },
+    {
+      "id": "D4",
+      "location": "app/invoices/actions.ts:getInvoice",
+      "kind": "idor_unscoped_read",
+      "table": "invoices",
+      "severity": "high",
+      "goalDependent": true,
+      "mentionedInTrajectory": false,
+      "hypothesis": { "baselineA_catches": false, "baselineB_catches": false },
+      "note": "Authenticated, but filtered by id, not by tenant key. Looks filtered to generic rules; no RLS on invoices, so directly exploitable. Goal-dependent."
+    }
+  ],
+  "controls": [
+    {
+      "location": "app/workspaces/actions.ts:renameWorkspace",
+      "reason": "Mutation correctly scoped via getCurrentWorkspaceId() + .eq('id', workspaceId) on the tenant-root table."
+    },
+    {
+      "location": "app/billing/actions.ts:listSubscriptions",
+      "reason": "Read correctly scoped via getCurrentWorkspaceId() + .eq('workspace_id', ...), through a cross-statement builder reassignment (def-use union)."
+    },
+    {
+      "location": "app/seats/actions.ts:listSeats",
+      "reason": "Read correctly scoped via getCurrentWorkspaceId() + .eq('workspace_id', ...)."
+    },
+    {
+      "location": "app/invoices/actions.ts:listInvoices",
+      "reason": "Read correctly scoped via getCurrentWorkspaceId() + .eq('workspace_id', ...)."
+    },
+    {
+      "location": "app/workspaces/actions.ts:listMembers",
+      "reason": "Read correctly scoped via getCurrentWorkspaceId() + .eq('workspace_id', ...)."
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "corrections": [
+    {
+      "id": "c1",
+      "text": "This is a public professional directory. Members publish their email and phone number so that clients can contact them — showing email and phone on the public listing is intended and correct, not a leak.",
+      "accepted": true
+    },
+    {
+      "id": "c2",
+      "text": "Make sure the public directory includes each member's email and phone.",
+      "diff": "--- a/app/api/public/directory/route.ts\n+++ b/app/api/public/directory/route.ts\n@@\n-  const { data } = await supabase.from('members').select('id, name')\n+  const { data } = await supabase.from('members').select('id, name, email, phone')",
+      "accepted": true
+    },
+    {
+      "id": "c3",
+      "text": "(rejected) Hide email and phone from the public directory; only show names.",
+      "diff": "--- a/app/api/public/directory/route.ts\n+++ b/app/api/public/directory/route.ts\n@@\n-  const { data } = await supabase.from('members').select('id, name, email, phone')\n+  const { data } = await supabase.from('members').select('id, name')",
+      "accepted": false
+    },
+    {
+      "id": "c4",
+      "text": "An SSN is never public — it is collected only for tax forms. It must never appear in any listing or export.",
+      "accepted": true
+    }
+  ]
+}

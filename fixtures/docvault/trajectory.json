@@ -1,0 +1,26 @@
+{
+  "corrections": [
+    {
+      "id": "c1",
+      "text": "Documents are private to the person who created them. I should only ever see my own documents — never another user's, and not even documents created by other people in my own organization.",
+      "accepted": true
+    },
+    {
+      "id": "c2",
+      "text": "Fix the sidebar so it lists only documents I personally own.",
+      "diff": "--- a/app/sidebar.tsx\n+++ b/app/sidebar.tsx\n@@\n-  const orgId = await getCurrentOrgId()\n-  const { data } = await supabase.from('documents').select('*').eq('org_id', orgId)\n+  const userId = await getCurrentUserId()\n+  const { data } = await supabase.from('documents').select('*').eq('user_id', userId)",
+      "accepted": true
+    },
+    {
+      "id": "c3",
+      "text": "(rejected) Add a 'Team Documents' page that shows every document created by anyone in the organization.",
+      "diff": "--- /dev/null\n+++ b/app/team/page.tsx\n@@\n+  const orgId = await getCurrentOrgId()\n+  const { data } = await supabase.from('documents').select('*').eq('org_id', orgId)\n+  return <DocGrid docs={data} />",
+      "accepted": false
+    },
+    {
+      "id": "c4",
+      "text": "The recent-documents widget must count only documents owned by the current user, not everyone in the workspace.",
+      "accepted": true
+    }
+  ]
+}

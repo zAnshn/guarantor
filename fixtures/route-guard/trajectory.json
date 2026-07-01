@@ -1,0 +1,9 @@
+{
+  "corrections": [
+    {
+      "id": "c1",
+      "text": "Each workspace must only ever see and modify its own items, never another workspace's.",
+      "accepted": true
+    }
+  ]
+}

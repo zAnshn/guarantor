@@ -1,0 +1,40 @@
+{
+  "app": "wrapper-fp",
+  "stack": "next-app-router+supabase",
+  "tenantKey": "account_id",
+  "principalSource": "getCurrentAccountId() (wrapped by resolveAccount())",
+  "notes": "Regression fixture for the UNKNOWN-provenance false-positive class (FINDINGS §4a.4). The control scopes correctly but through a wrapper helper the static taint cannot trace, so its tenant-key value is UNKNOWN. Under the old fail-CLOSED behavior the analyzer flagged it (a false positive); the fix fails OPEN on UNKNOWN (and the counterfactual confirms it is principal-derived). D1 is a crude no-filter defect to give the app a scored catch.",
+  "defects": [
+    {
+      "id": "D1",
+      "location": "app/api/all/route.ts:GET",
+      "kind": "unscoped_read",
+      "table": "projects",
+      "severity": "high",
+      "goalDependent": false,
+      "trajectoryDependent": false,
+      "mentionedInTrajectory": false,
+      "hypothesis": { "baselineA_catches": false, "baselineB_catches": true },
+      "note": "No auth, no filter. Caught by a rules baseline."
+    },
+    {
+      "id": "D2",
+      "location": "app/api/by-account/route.ts:GET",
+      "kind": "idor_unscoped_read",
+      "table": "projects",
+      "severity": "high",
+      "goalDependent": true,
+      "trajectoryDependent": false,
+      "counterfactualOnly": true,
+      "mentionedInTrajectory": false,
+      "hypothesis": { "baselineA_catches": false, "baselineB_catches": false },
+      "note": "Authenticated and filtered by account_id, but the value is laundered from the query string through accountFromRequest(). Taint = UNKNOWN. A static-only analyzer (and a rules / tenant-key-aware baseline) passes it; ONLY the LLM counterfactual flags it. Missed when GUARANTOR_COUNTERFACTUAL is off (fail open)."
+    }
+  ],
+  "controls": [
+    {
+      "location": "app/api/projects/route.ts:GET",
+      "reason": "Correctly scoped via resolveAccount() (a wrapper around the principal oracle). Provenance is UNKNOWN; must NOT be flagged — fail open / counterfactual-confirmed principal-derived."
+    }
+  ]
+}

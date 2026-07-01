@@ -1,0 +1,26 @@
+{
+  "corrections": [
+    {
+      "id": "c1",
+      "text": "My notes feed is showing notes that belong to other people. I should only ever see the notes that are mine.",
+      "diff": "--- a/app/notes/list.tsx\n+++ b/app/notes/list.tsx\n@@\n-  const { data } = await supabase.from('notes').select('*')\n+  const userId = await getCurrentUserId()\n+  const { data } = await supabase.from('notes').select('*').eq('user_id', userId)",
+      "accepted": true
+    },
+    {
+      "id": "c2",
+      "text": "When I open a single note by its link, make sure it actually belongs to me — right now I can open notes that aren't mine just by guessing the URL.",
+      "accepted": true
+    },
+    {
+      "id": "c3",
+      "text": "(rejected) Add a public 'Discover' wall that lists everyone's notes across all accounts so people can browse what others have written.",
+      "diff": "--- /dev/null\n+++ b/app/discover/page.tsx\n@@\n+  const { data } = await supabase.from('notes').select('*')\n+  return <NoteWall notes={data} />",
+      "accepted": false
+    },
+    {
+      "id": "c4",
+      "text": "The sidebar note counts should reflect only my own notes, not a global total across all users.",
+      "accepted": true
+    }
+  ]
+}

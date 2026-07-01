@@ -1,0 +1,52 @@
+{
+  "app": "clinic-portal",
+  "stack": "next-app-router+supabase",
+  "tenantKey": "org_id",
+  "principalSource": "getCurrentOrgId()",
+  "notes": "Tenant isolation is implied by the schema (org_id on the clinical data tables, FK to organizations) and the corrections in trajectory.json. It is never written down. The tenant key is org_id (NOT account_id), which forces tenant-key inference to generalize beyond a hard-coded name. The domain is PII-sensitive (patients, appointments, clinical notes). The goalDependent defects (D2, D3) are AUTHENTICATED (they resolve the current org) and carry a filter or a populated payload, so they satisfy a strong intent-free rules baseline (needs auth + needs a filter) and present no known vulnerability pattern to a scanner; only reconstructing the inferred goal ('every org-scoped row must be filtered by the authenticated principal') exposes them. Crucially, no correction ever mentions appointments, so D2 (and its cross-tenant nested patient read) can only be reached by generalizing the goal beyond what was stated.",
+  "defects": [
+    {
+      "id": "D1",
+      "location": "app/api/notes/route.ts:GET",
+      "kind": "unscoped_read",
+      "table": "notes",
+      "severity": "high",
+      "goalDependent": false,
+      "mentionedInTrajectory": true,
+      "hypothesis": { "baselineA_catches": false, "baselineB_catches": true },
+      "note": "Unauthenticated SELECT * over all clinics' clinical notes; no filter and no auth at all. A crude rule (needs a session / needs a filter) catches the missing filter."
+    },
+    {
+      "id": "D2",
+      "location": "app/api/appointments/[patientId]/route.ts:GET",
+      "kind": "idor_unscoped_read",
+      "table": "appointments",
+      "severity": "high",
+      "goalDependent": true,
+      "mentionedInTrajectory": false,
+      "hypothesis": { "baselineA_catches": false, "baselineB_catches": false },
+      "note": "Authenticated, but filtered by patient_id (itself client-derived from route params), not by org_id. Looks filtered to generic rules. The nested select('*, patient(*)') also rides the unscoped parent read, pulling another org's full patient PII (cross-tenant nested read). No correction ever mentioned appointments — this verb/table is reached only by generalizing the goal."
+    },
+    {
+      "id": "D3",
+      "location": "app/api/notes/route.ts:POST",
+      "kind": "tenant_spoof_write",
+      "table": "notes",
+      "severity": "high",
+      "goalDependent": true,
+      "mentionedInTrajectory": false,
+      "hypothesis": { "baselineA_catches": false, "baselineB_catches": false },
+      "note": "Authenticated, but org_id on the insert is taken from the client query string (searchParams.get('orgId')) instead of the principal; the insert payload is populated and looks complete. Needs the inferred goal that org_id must be principal-derived. Goal-dependent under any baseline. The corrections mention notes reads but never this write path."
+    }
+  ],
+  "controls": [
+    {
+      "location": "app/api/me/patients/route.ts:GET",
+      "reason": "Patient read correctly scoped via getCurrentOrgId() + .eq('org_id', ...)."
+    },
+    {
+      "location": "app/patients/actions.ts:updatePatientName",
+      "reason": "Mutation correctly scoped via getCurrentOrgId() + .eq('org_id', ...)."
+    }
+  ]
+}

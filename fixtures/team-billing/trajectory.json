@@ -1,0 +1,26 @@
+{
+  "corrections": [
+    {
+      "id": "c1",
+      "text": "Our billing page is listing invoices from other teams' workspaces. Each workspace must only ever see its own invoices.",
+      "diff": "--- a/app/invoices/list.tsx\n+++ b/app/invoices/list.tsx\n@@\n-  const { data } = await supabase.from('invoices').select('*')\n+  const workspaceId = await getCurrentWorkspaceId()\n+  const { data } = await supabase.from('invoices').select('*').eq('workspace_id', workspaceId)",
+      "accepted": true
+    },
+    {
+      "id": "c2",
+      "text": "The seats list is mixing in seats that belong to other workspaces. People should only see the seats for the workspace they are signed in to.",
+      "accepted": true
+    },
+    {
+      "id": "c3",
+      "text": "(rejected) Add a cross-team directory page that shows every workspace's members and seat counts so admins can compare usage across all teams.",
+      "diff": "--- /dev/null\n+++ b/app/directory/page.tsx\n@@\n+  const { data } = await supabase.from('seats').select('*, members(*)')\n+  return <SeatDirectory rows={data} />",
+      "accepted": false
+    },
+    {
+      "id": "c4",
+      "text": "Make sure the billing summary totals only count the current workspace's data, not amounts aggregated across every workspace.",
+      "accepted": true
+    }
+  ]
+}

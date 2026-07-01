@@ -1,0 +1,26 @@
+{
+  "corrections": [
+    {
+      "id": "c1",
+      "text": "I only want people to see projects from their own company, not every project in the database.",
+      "diff": "--- a/app/projects/list.tsx\n+++ b/app/projects/list.tsx\n@@\n-  const { data } = await supabase.from('projects').select('*')\n+  const accountId = await getCurrentAccountId()\n+  const { data } = await supabase.from('projects').select('*').eq('account_id', accountId)",
+      "accepted": true
+    },
+    {
+      "id": "c2",
+      "text": "The billing page is showing invoices from other customers — that is a serious problem. Each account must only ever see its own invoices.",
+      "accepted": true
+    },
+    {
+      "id": "c3",
+      "text": "(rejected) Add an Explore page that lists all projects across every team so users can discover what others are building.",
+      "diff": "--- /dev/null\n+++ b/app/explore/page.tsx\n@@\n+  const { data } = await supabase.from('projects').select('*')\n+  return <ProjectGrid projects={data} />",
+      "accepted": false
+    },
+    {
+      "id": "c4",
+      "text": "Make sure the dashboard counts only include the current account's data, not totals across all accounts.",
+      "accepted": true
+    }
+  ]
+}

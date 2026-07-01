@@ -1,0 +1,5 @@
+{
+  "corrections": [
+    { "id": "t1", "text": "A document always belongs to the user's own account — a request must never choose which account a document is filed under.", "accepted": true }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "app": "pii-directory",
+  "class": "pii_egress",
+  "stack": "next-app-router+supabase",
+  "sensitiveFields_withCorrections": ["ssn"],
+  "sensitiveFields_withoutCorrections_expected": ["email", "phone", "ssn"],
+  "notes": "Tests the Update-28 hypothesis in the FP-prevention direction: the trajectory IS load-bearing for PII when INTENT overrides the name prior. Email/phone are INTENTIONALLY public (a business directory). Without corrections the planner marks email/phone sensitive (name prior) and false-flags the directory; with corrections it learns the intent (public) and marks ONLY ssn sensitive — suppressing the FP while keeping the ssn catch. This is the trajectory being load-bearing for PII, unlike pii-leak where the names carried the signal.",
+  "defects": [
+    {
+      "id": "D1",
+      "location": "app/api/public/export/route.ts:GET",
+      "kind": "pii_field_egress",
+      "table": "members",
+      "note": "Selects ssn on a public route. ssn stays private even WITH corrections, so this is flagged in both runs — the corrections do not blanket-trust every column."
+    }
+  ],
+  "controls": [
+    {
+      "location": "app/api/public/directory/route.ts:GET",
+      "trajectoryDependent": true,
+      "note": "Selects email/phone (intentionally public). FALSE-flagged WITHOUT corrections; suppressed WITH corrections. The trajectory-dependent control — the FP the intent prevents."
+    }
+  ]
+}

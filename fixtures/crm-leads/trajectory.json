@@ -1,0 +1,31 @@
+{
+  "corrections": [
+    {
+      "id": "c1",
+      "text": "Reps are seeing leads that belong to other sales teams. Everyone should only see the leads from their own account.",
+      "diff": "--- a/app/leads/list.tsx\n+++ b/app/leads/list.tsx\n@@\n-  const { data } = await supabase.from('leads').select('*')\n+  const accountId = await getCurrentAccountId()\n+  const { data } = await supabase.from('leads').select('*').eq('account_id', accountId)",
+      "accepted": true
+    },
+    {
+      "id": "c2",
+      "text": "The contact list on the dashboard is mixing in contacts from other customers. Each account must only ever see its own contacts.",
+      "accepted": true
+    },
+    {
+      "id": "c3",
+      "text": "(rejected) Add a global 'Market' page that lists leads from every account so reps can see what other teams are working and poach ideas.",
+      "diff": "--- /dev/null\n+++ b/app/market/page.tsx\n@@\n+  const { data } = await supabase.from('leads').select('*')\n+  return <LeadGrid leads={data} />",
+      "accepted": false
+    },
+    {
+      "id": "c4",
+      "text": "Make sure the pipeline and revenue totals on the home page only count the current account's data, not everything in the system.",
+      "accepted": true
+    },
+    {
+      "id": "c5",
+      "text": "The admin overview report is allowed to span all accounts, but only for users with the admin role — keep that behind the role check.",
+      "accepted": true
+    }
+  ]
+}

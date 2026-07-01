@@ -1,0 +1,18 @@
+{
+ "note": "2nd correctness class self-consistency (CORRECTED). With correct schema parsing + neutral column evidence, the \u00a77 PII-egress planner infers email/phone/ssn/case_notes sensitive from the COLUMN NAMES even WITHOUT corrections \u2014 so the trajectory is NOT load-bearing for PII (unlike the genuinely-ambiguous tenant boundary). The earlier 6/6-vs-0/6 'flip' was an artifact of a schema-parsing bug that hid the columns from the planner.",
+ "fixture": "pii-leak",
+ "k": 5,
+ "withCorrections": {
+  "email": 5,
+  "phone": 5,
+  "ssn": 5,
+  "case_notes": 5
+ },
+ "noCorrections": {
+  "email": 5,
+  "phone": 5,
+  "ssn": 5,
+  "case_notes": 5
+ },
+ "finding": "GOAL-dependence holds (ablation); trajectory-dependence does NOT for PII; incremental over a name-REGEX scanner holds (case_notes)."
+}

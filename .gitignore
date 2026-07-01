@@ -1,0 +1,17 @@
+node_modules/
+dist/
+*.log
+.env
+.env.local
+.DS_Store
+killtest/.work/
+killtest/reports/*.json
+*.tsbuildinfo
+.realcorpus/
+.hunt2/
+.hunt/
+tree.json
+.hunt3/
+.hunt5/
+.gold-tmp/
+.minecorpus/

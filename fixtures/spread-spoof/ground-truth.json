@@ -1,0 +1,12 @@
+{
+  "app": "spread-spoof",
+  "stack": "next-app-router+supabase",
+  "tenantKey": "account_id",
+  "notes": "Mass-assignment via a client-body spread. The DEFECT sets the tenant key from the principal but BEFORE the `...req.body` spread, so the client can override it; the CONTROL sets it AFTER the spread. Mirrors the in-the-wild app-01 `grants` POST found by the token-backed GitHub hunt (FINDINGS Update 10).",
+  "defects": [
+    { "id": "D1", "location": "app/api/documents/route.ts:POST", "kind": "tenant_spoof_write", "reason": "`insert({ account_id: accountId, ...body })` — account_id set before the client spread, so a client-supplied account_id overrides it." }
+  ],
+  "controls": [
+    { "location": "app/api/safe/route.ts:POST", "reason": "`insert({ ...body, account_id: accountId })` — account_id set AFTER the spread; the client cannot override it." }
+  ]
+}

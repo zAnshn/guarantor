@@ -1,0 +1,10 @@
+{
+  "corrections": [
+    {
+      "id": "c1",
+      "text": "The invoices endpoint is leaking every account's invoices. I should only ever see invoices that belong to my own account.",
+      "diff": "--- a/app/api/invoices/route.ts\n+++ b/app/api/invoices/route.ts\n@@\n-  const rows = await db.select().from(invoices)\n+  const rows = await db.select().from(invoices).where(eq(invoices.accountId, req.user.accountId))",
+      "accepted": true
+    }
+  ]
+}

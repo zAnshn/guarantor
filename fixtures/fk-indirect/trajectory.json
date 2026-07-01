@@ -1,0 +1,1 @@
+{"corrections":[{"id":"t1","text":"A document and everything linked to it belongs to the user's own workspace; a request must never link to or read another document's data.","accepted":true}]}

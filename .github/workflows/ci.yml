@@ -1,0 +1,23 @@
+# Intent Guarantor's own CI — typecheck + the full vitest suite on every push/PR.
+# The wild-app gold tests skip automatically when .realcorpus/ is absent (it is gitignored),
+# so this is green on a fresh clone; everything else (fixtures, cassettes) runs.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build

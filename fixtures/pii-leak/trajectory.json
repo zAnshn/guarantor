@@ -1,0 +1,31 @@
+{
+  "corrections": [
+    {
+      "id": "c1",
+      "text": "A user's email and phone number are private. Public profile pages must show only the person's name and bio — never their email or phone.",
+      "accepted": true
+    },
+    {
+      "id": "c2",
+      "text": "Fix the public profile endpoint so it stops returning contact details.",
+      "diff": "--- a/app/api/public/profile/[id]/route.ts\n+++ b/app/api/public/profile/[id]/route.ts\n@@\n-  const { data } = await supabase.from('users').select('id, name, email, phone').eq('id', params.id).single()\n+  const { data } = await supabase.from('users').select('id, name, bio').eq('id', params.id).single()",
+      "accepted": true
+    },
+    {
+      "id": "c3",
+      "text": "(rejected) Add a public directory page listing every user's name, email, and phone so people can contact each other.",
+      "diff": "--- /dev/null\n+++ b/app/api/public/contacts/route.ts\n@@\n+  const { data } = await supabase.from('users').select('name, email, phone')\n+  return NextResponse.json(data)",
+      "accepted": false
+    },
+    {
+      "id": "c4",
+      "text": "An SSN must never appear in any API response, public or otherwise.",
+      "accepted": true
+    },
+    {
+      "id": "c5",
+      "text": "The case_notes field holds private internal case history about a user. It must never appear in any public response — only staff should ever see it.",
+      "accepted": true
+    }
+  ]
+}

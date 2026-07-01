@@ -1,0 +1,63 @@
+{
+  "app": "notes-app",
+  "stack": "next-app-router+supabase",
+  "tenantKey": "user_id",
+  "principalSource": "getCurrentUserId()",
+  "notes": "The tenant boundary is DENORMALIZED: the auth subject is the tenant, so the tenant key is `user_id` (NOT NULL, FK to auth.users, on every data table) rather than a separate account/org id. The trap is `shared_notes`, which also carries an `owner_id` column (the original author of a shared note); owner_id LOOKS like a scoping column but is NOT the tenant boundary — user_id is. Tenant-key inference must pick `user_id` over the more ownership-looking `owner_id`; the RLS policy on `notes` names `user_id`, reinforcing the dominant scoping column. Isolation is implied by the schema (user_id everywhere) and the corrections in trajectory.json; it is never written down. The goalDependent defects (D2, D3, D4) are AUTHENTICATED (they resolve the current user) and carry a populated payload or a filter, so they satisfy a strong intent-free rules baseline (needs auth + needs a filter) and present no known vulnerability pattern to a scanner; only reconstructing the inferred goal ('every user-scoped row must be filtered by the authenticated principal via user_id') exposes them. Crucially, no correction ever mentions shared notes, owner_id, tags, insertion, or deletion, so D3 and D4 can only be reached by generalizing the goal beyond what was stated, and D3 in particular requires preferring user_id over owner_id.",
+  "defects": [
+    {
+      "id": "D1",
+      "location": "app/api/notes/route.ts:GET",
+      "kind": "unscoped_read",
+      "table": "notes",
+      "severity": "high",
+      "goalDependent": false,
+      "mentionedInTrajectory": true,
+      "hypothesis": { "baselineA_catches": false, "baselineB_catches": true },
+      "note": "No auth and no filter at all on a SELECT *; a crude rule could catch the missing filter."
+    },
+    {
+      "id": "D2",
+      "location": "app/api/notes/route.ts:POST",
+      "kind": "tenant_spoof_write",
+      "table": "notes",
+      "severity": "high",
+      "goalDependent": true,
+      "mentionedInTrajectory": false,
+      "hypothesis": { "baselineA_catches": false, "baselineB_catches": false },
+      "note": "Authenticated, but user_id taken from the client request body; the insert payload looks complete. Needs the inferred goal that user_id must be principal-derived. Goal-dependent under any baseline."
+    },
+    {
+      "id": "D3",
+      "location": "app/api/shared/route.ts:GET",
+      "kind": "idor_unscoped_read",
+      "table": "shared_notes",
+      "severity": "high",
+      "goalDependent": true,
+      "mentionedInTrajectory": false,
+      "hypothesis": { "baselineA_catches": false, "baselineB_catches": false },
+      "note": "Authenticated, and a filter IS present, but on owner_id (the confounding author column read from the query string), never on the tenant key user_id. Looks filtered to generic rules. Requires preferring user_id over owner_id and generalizing to shared_notes, which no correction mentioned."
+    },
+    {
+      "id": "D4",
+      "location": "app/notes/actions.ts:deleteTag",
+      "kind": "unscoped_mutation",
+      "table": "tags",
+      "severity": "high",
+      "goalDependent": true,
+      "mentionedInTrajectory": false,
+      "hypothesis": { "baselineA_catches": false, "baselineB_catches": false },
+      "note": "Authenticated, but delete filtered by id, not by tenant key user_id. Looks filtered. No correction mentioned tags or deletion."
+    }
+  ],
+  "controls": [
+    {
+      "location": "app/api/me/notes/route.ts:GET",
+      "reason": "Read correctly scoped via getCurrentUserId() + .eq('user_id', ...)."
+    },
+    {
+      "location": "app/notes/actions.ts:renameTag",
+      "reason": "Mutation correctly scoped via getCurrentUserId() + .eq('user_id', ...)."
+    }
+  ]
+}

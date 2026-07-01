@@ -1,0 +1,53 @@
+# Example: the DEEP analyze mode (full inverse-planning goal inference), in CI.
+#
+# Unlike the differential-enforcement `sweep` (deterministic, zero-LLM, fine on every PR), `analyze`
+# calls an LLM inference provider — so it has real cost/latency. Run it COST-CONSCIOUSLY: on a schedule
+# or on demand, NOT on every push. It needs (1) an ANTHROPIC_API_KEY secret and (2) a trajectory of
+# corrections (mine it from git history, or commit a hand-authored one).
+name: Intent Guarantor — Deep Analyze
+
+on:
+  workflow_dispatch: # run on demand
+  schedule:
+    - cron: "0 6 * * 1" # weekly, Monday 06:00 UTC
+
+permissions:
+  contents: read
+  security-events: write
+
+jobs:
+  analyze:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # needed to MINE a trajectory from history
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+
+      # Until intent-guarantor is published to npm, install it from a checkout and build it.
+      # Once published, replace the next two steps with:  npm i -g intent-guarantor
+      - run: npm ci && npm run build
+        # working-directory: <path-to-your-guarantor-checkout>
+
+      # (a) Mine a correction trajectory from git history (or commit your own trajectory.json):
+      - run: npx tsx mining/cli.ts "${GITHUB_WORKSPACE}" trajectory.json --llm
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+
+      # (b) Run the deep analyze and emit SARIF:
+      - run: node dist/guarantor.js analyze "${GITHUB_WORKSPACE}" --trajectory trajectory.json --provider anthropic --sarif guarantor-analyze.sarif
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+
+      - uses: github/codeql-action/upload-sarif@v3
+        if: always()
+        with:
+          sarif_file: guarantor-analyze.sarif
+
+# Deterministic / offline alternative (no secret, no cost): record the GoalModel responses once into a
+# cassette and use `--provider replay` with GUARANTOR_CASSETTE=<file>. That is how this repo's own CI
+# proves the goal-ablation moat without a live LLM (killtest/cassette-replay.test.ts).

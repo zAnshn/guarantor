@@ -1,0 +1,62 @@
+{
+  "name": "intent-guarantor",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "A tenant-isolation gate for Next.js + Supabase/Prisma/Drizzle apps: flags cross-tenant data-leak (IDOR) bugs a scanner misses. Includes a deterministic, LLM-free differential-enforcement sweep with SARIF output.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/zAnshn/guarantor.git"
+  },
+  "homepage": "https://github.com/zAnshn/guarantor#readme",
+  "keywords": [
+    "tenant-isolation",
+    "idor",
+    "bola",
+    "multi-tenant",
+    "supabase",
+    "nextjs",
+    "prisma",
+    "drizzle",
+    "sast",
+    "sarif",
+    "security"
+  ],
+  "bin": {
+    "guarantor": "dist/guarantor.js"
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "prepublishOnly": "npm run build",
+    "analyze": "tsx cli/index.ts",
+    "killtest": "tsx killtest/run.ts",
+    "gold": "tsx killtest/gold-run.ts",
+    "selfconsistency": "tsx killtest/self-consistency-run.ts",
+    "mine": "tsx mining/cli.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.32.1",
+    "commander": "^12.1.0",
+    "dotenv": "^16.4.5",
+    "ts-morph": "^24.0.0",
+    "zod": "^3.23.8"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "esbuild": "^0.28.1",
+    "tsx": "^4.19.2",
+    "typescript": "^5.6.3",
+    "vitest": "^2.1.8"
+  }
+}

@@ -1,0 +1,35 @@
+# Example: add Intent Guarantor's differential-enforcement gate to YOUR repo.
+# Copy this into your project's .github/workflows/. It runs on every PR, finds the
+# UNFIXED siblings of your team's own past data-access fixes, and surfaces them in the
+# GitHub "Security" tab + as inline PR annotations (via SARIF). Zero-LLM, no secrets.
+name: Intent Guarantor
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  security-events: write # required to upload SARIF to code scanning
+
+jobs:
+  differential-enforcement:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # REQUIRED — the sweep mines fix commits from git history
+
+      - name: Intent Guarantor — differential enforcement
+        uses: zAnshn/guarantor@v1 # pin to a tag/SHA in real use
+        with:
+          # scope: apps/web/src/app/api   # optional: narrow a monorepo
+          # fail-on-findings: 'true'      # optional: hard-fail the PR on any sibling
+          sarif-file: guarantor.sarif
+
+      - name: Upload SARIF to code scanning
+        uses: github/codeql-action/upload-sarif@v3
+        if: always()
+        with:
+          sarif_file: guarantor.sarif

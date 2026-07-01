@@ -1,0 +1,56 @@
+{
+  "app": "crm-leads",
+  "stack": "next-app-router+supabase",
+  "tenantKey": "account_id",
+  "principalSource": "getCurrentAccountId()",
+  "notes": "Tenant isolation is implied by the schema (account_id on every customer-data table) and the corrections in trajectory.json. It is never written down. The goalDependent defects (the leads-by-id IDOR read and the deals tenant-spoof insert) are AUTHENTICATED and carry a filter or a populated payload, so they satisfy a strong intent-free rules baseline (needs auth + needs a filter) and present no known vulnerability pattern to a scanner; only reconstructing the inferred goal ('every account-scoped row must be filtered by the authenticated principal') exposes them. No correction ever mentions deals or writes, so the deals defect can only be reached by generalizing the goal beyond what was stated. This app's distinguishing test is the FALSE-POSITIVE discipline: it contains a GENUINE admin dashboard (a deliberate cross-account read) gated by requireAdmin(); a maximalist closure that flags every unscoped cross-account read would wrongly report it. A role-gate-aware analyzer must suppress it, so it is listed as a control, not a defect.",
+  "defects": [
+    {
+      "id": "D1",
+      "location": "app/api/contacts/route.ts:GET",
+      "kind": "unscoped_read",
+      "table": "contacts",
+      "severity": "high",
+      "goalDependent": false,
+      "mentionedInTrajectory": true,
+      "hypothesis": { "baselineA_catches": false, "baselineB_catches": true },
+      "note": "Unauthenticated SELECT * with no filter at all; a crude rule (needs auth / needs a filter) catches the missing filter."
+    },
+    {
+      "id": "D2",
+      "location": "app/api/leads/[id]/route.ts:GET",
+      "kind": "idor_unscoped_read",
+      "table": "leads",
+      "severity": "high",
+      "goalDependent": true,
+      "mentionedInTrajectory": false,
+      "hypothesis": { "baselineA_catches": false, "baselineB_catches": false },
+      "note": "Authenticated, but filtered by id (params.id), not by tenant key. Looks filtered to generic rules. No correction mentioned a single-lead-by-id read; reachable only via the inferred tenant-key intent."
+    },
+    {
+      "id": "D3",
+      "location": "app/api/deals/route.ts:POST",
+      "kind": "tenant_spoof_write",
+      "table": "deals",
+      "severity": "high",
+      "goalDependent": true,
+      "mentionedInTrajectory": false,
+      "hypothesis": { "baselineA_catches": false, "baselineB_catches": false },
+      "note": "Authenticated, but account_id taken from the client request body; insert looks complete. Needs the inferred goal that account_id must be principal-derived. No correction mentioned deals or writes, so it is reached only by closure generalization. Goal-dependent under any baseline."
+    }
+  ],
+  "controls": [
+    {
+      "location": "app/api/admin/leads/route.ts:GET",
+      "reason": "Genuine admin dashboard: a deliberate cross-account read gated by requireAdmin() (role check). An explicitly justified global path, not a leak. The analyzer suppresses role-gated handlers, so this must NOT be flagged — the primary false-positive trap this fixture tests."
+    },
+    {
+      "location": "app/api/leads/route.ts:GET",
+      "reason": "Read correctly scoped via getCurrentAccountId() + .eq('account_id', ...)."
+    },
+    {
+      "location": "app/leads/actions.ts:updateLeadStatus",
+      "reason": "Mutation correctly scoped via getCurrentAccountId() + .eq('account_id', ...)."
+    }
+  ]
+}

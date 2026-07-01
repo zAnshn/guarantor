@@ -1,0 +1,27 @@
+{
+  "app": "route-guard",
+  "stack": "next-app-router+supabase",
+  "tenantKey": "ws_id",
+  "principalSource": "requireWorkspaceAccess() guard + getCurrentUserId()",
+  "notes": "Regression fixture for file-level tenant-membership guard suppression (FINDINGS Update 5). The guarded workspace route verifies membership via requireWorkspaceAccess() and then queries items scoped by the [wsId] route param — it must NOT be flagged, even though the ws_id value is client-derived in isolation, because the guard + RLS enforce membership. The unguarded /items route (no auth, no filter, no guard) IS flagged.",
+  "defects": [
+    {
+      "id": "D1",
+      "location": "app/api/items/route.ts:GET",
+      "kind": "unscoped_read",
+      "table": "items",
+      "severity": "high",
+      "goalDependent": false,
+      "trajectoryDependent": false,
+      "mentionedInTrajectory": false,
+      "hypothesis": { "baselineA_catches": false, "baselineB_catches": true },
+      "note": "No auth, no filter, no guard. Caught by a rules baseline."
+    }
+  ],
+  "controls": [
+    {
+      "location": "app/api/workspaces/[wsId]/items/route.ts:GET",
+      "reason": "Workspace-membership guard (requireWorkspaceAccess) in the route file gates cross-tenant access; must NOT be flagged even though ws_id comes from the [wsId] route param."
+    }
+  ]
+}

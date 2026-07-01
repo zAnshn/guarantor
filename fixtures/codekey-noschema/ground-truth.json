@@ -1,0 +1,12 @@
+{
+  "app": "codekey-noschema",
+  "stack": "next-app-router+supabase",
+  "tenantKey": "account_id",
+  "notes": "The tenant key of `documents` is recovered from CODE (its `.eq('account_id', principal)` isolation filter), because no migration defines the table. Mirrors the in-the-wild app-01 `grants` API (FINDINGS Update 10).",
+  "defects": [
+    { "id": "D1", "location": "app/api/documents/route.ts:POST", "kind": "tenant_spoof_write", "reason": "account_id is taken from the request body, not the principal." }
+  ],
+  "controls": [
+    { "location": "app/api/documents/route.ts:GET", "reason": "documents read scoped by the caller's own getCurrentAccountId()." }
+  ]
+}

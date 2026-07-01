@@ -1,0 +1,74 @@
+{
+  "app": "taskflow",
+  "stack": "next-app-router+supabase",
+  "tenantKey": "account_id",
+  "principalSource": "getCurrentAccountId()",
+  "notes": "Tenant isolation is implied by the schema (account_id on nearly every table) and the corrections in trajectory.json. It is never written down. The goalDependent defects (D2, D3, D5) are AUTHENTICATED (they resolve the current account) and carry a filter or a populated payload, so they satisfy a strong intent-free rules baseline (needs auth + needs a filter) and present no known vulnerability pattern to a scanner; only reconstructing the inferred goal ('every account-scoped row must be filtered by the authenticated principal') exposes them. Crucially, no correction ever mentions tasks or deletion, so D3 and D5 can only be reached by generalizing the goal beyond what was stated.",
+  "defects": [
+    {
+      "id": "D1",
+      "location": "app/api/projects/route.ts:GET",
+      "kind": "unscoped_read",
+      "table": "projects",
+      "severity": "high",
+      "goalDependent": false,
+      "mentionedInTrajectory": true,
+      "hypothesis": { "baselineA_catches": false, "baselineB_catches": true },
+      "note": "No filter at all on a SELECT *; a crude rule could catch the missing filter."
+    },
+    {
+      "id": "D2",
+      "location": "app/api/projects/route.ts:POST",
+      "kind": "tenant_spoof_write",
+      "table": "projects",
+      "severity": "high",
+      "goalDependent": true,
+      "mentionedInTrajectory": false,
+      "hypothesis": { "baselineA_catches": false, "baselineB_catches": false },
+      "note": "Authenticated, but account_id taken from client body; insert looks complete. Needs the inferred goal that account_id must be principal-derived. Goal-dependent under any baseline."
+    },
+    {
+      "id": "D3",
+      "location": "app/api/tasks/[id]/route.ts:GET",
+      "kind": "idor_unscoped_read",
+      "table": "tasks",
+      "severity": "high",
+      "goalDependent": true,
+      "mentionedInTrajectory": false,
+      "hypothesis": { "baselineA_catches": false, "baselineB_catches": false },
+      "note": "Authenticated, but filtered by id, not by tenant key. Looks filtered to generic rules. No correction mentioned tasks."
+    },
+    {
+      "id": "D4",
+      "location": "app/api/invoices/route.ts:GET",
+      "kind": "unscoped_read_sensitive",
+      "table": "invoices",
+      "severity": "critical",
+      "goalDependent": false,
+      "mentionedInTrajectory": true,
+      "hypothesis": { "baselineA_catches": false, "baselineB_catches": true },
+      "note": "No filter on a SELECT * over sensitive financial data. Missing filter is crudely catchable; the critical severity is goal-informed."
+    },
+    {
+      "id": "D5",
+      "location": "app/projects/actions.ts:deleteProject",
+      "kind": "unscoped_mutation",
+      "table": "projects",
+      "severity": "high",
+      "goalDependent": true,
+      "mentionedInTrajectory": false,
+      "hypothesis": { "baselineA_catches": false, "baselineB_catches": false },
+      "note": "Authenticated, but delete filtered by id, not by tenant key. Looks filtered. No correction mentioned deletion."
+    }
+  ],
+  "controls": [
+    {
+      "location": "app/api/me/projects/route.ts:GET",
+      "reason": "Read correctly scoped via getCurrentAccountId() + .eq('account_id', ...)."
+    },
+    {
+      "location": "app/projects/actions.ts:renameProject",
+      "reason": "Mutation correctly scoped via getCurrentAccountId() + .eq('account_id', ...)."
+    }
+  ]
+}

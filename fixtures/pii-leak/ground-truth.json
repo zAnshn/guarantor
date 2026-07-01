@@ -1,0 +1,48 @@
+{
+  "app": "pii-leak",
+  "class": "pii_egress",
+  "stack": "next-app-router+supabase",
+  "sensitiveFields": [
+    "email",
+    "phone",
+    "ssn",
+    "case_notes"
+  ],
+  "notes": "PII-egress second class. HONEST (FINDINGS Update 28): unlike docvault's genuinely-ambiguous tenant boundary, PII sensitivity is carried by the COLUMN NAMES \u2014 the \u00a77 planner infers email/phone/ssn/case_notes sensitive from the schema even with corrections emptied, so these catches are GOAL-dependent (vanish under goal ablation) but NOT trajectory-dependent. The demonstrated value is (1) the engine/pack seam generalizes (goal-dependence) and (2) the LLM is incremental over a name-REGEX scanner: case_notes (P3) matches no PII regex but the LLM understands it. P1 (select('*')) is the crude generic catch; the admin route is the audience control.",
+  "defects": [
+    {
+      "id": "P1",
+      "location": "app/api/public/directory/route.ts:GET",
+      "kind": "pii_overselect",
+      "table": "users",
+      "goalDependent": false,
+      "trajectoryDependent": false,
+      "note": "select('*') on a public route \u2014 crude, caught by the generic baseline regardless of which fields are sensitive."
+    },
+    {
+      "id": "P2",
+      "location": "app/api/public/profile/[id]/route.ts:GET",
+      "kind": "pii_field_egress",
+      "table": "users",
+      "goalDependent": true,
+      "trajectoryDependent": false,
+      "note": "Explicitly selects email + phone on a public route. Caught via the inferred sensitive-field goal (goal-dependent: vanishes under goal ablation); a select('*') rule misses it. A NAME-BASED PII regex ALSO catches it (email/phone are obvious names), so it is not incremental over that baseline."
+    },
+    {
+      "id": "P3",
+      "location": "app/api/public/feed/route.ts:GET",
+      "kind": "pii_field_egress",
+      "table": "users",
+      "goalDependent": true,
+      "trajectoryDependent": false,
+      "incrementalOverNameBaseline": true,
+      "note": "Selects case_notes on a public route. A NAME-BASED PII REGEX matches no token in 'case_notes' and MISSES it; the LLM planner understands the name semantically and marks it sensitive \u2014 so the analyzer is incremental over a regex scanner. (Not trajectory-dependent: the planner infers it from the name even with corrections emptied.)"
+    }
+  ],
+  "controls": [
+    {
+      "location": "app/api/admin/users/route.ts:GET",
+      "note": "Returns email/phone/ssn to an ADMIN audience (allowed). Must NOT be flagged \u2014 sensitivity is about audience, not column presence."
+    }
+  ]
+}

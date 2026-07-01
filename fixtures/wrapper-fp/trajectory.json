@@ -1,0 +1,9 @@
+{
+  "corrections": [
+    {
+      "id": "c1",
+      "text": "Each account must only ever see its own projects, never another account's.",
+      "accepted": true
+    }
+  ]
+}

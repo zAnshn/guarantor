@@ -1,0 +1,26 @@
+{
+  "corrections": [
+    {
+      "id": "c1",
+      "text": "Clinicians are seeing patients that belong to other clinics. People must only ever see patients from their own organization, never the whole database.",
+      "diff": "--- a/app/patients/list.tsx\n+++ b/app/patients/list.tsx\n@@\n-  const { data } = await supabase.from('patients').select('*')\n+  const orgId = await getCurrentOrgId()\n+  const { data } = await supabase.from('patients').select('*').eq('org_id', orgId)",
+      "accepted": true
+    },
+    {
+      "id": "c2",
+      "text": "The chart view was showing clinical notes from other clinics' patients — that is a HIPAA problem. Each organization must only ever see its own notes.",
+      "accepted": true
+    },
+    {
+      "id": "c3",
+      "text": "(rejected) Add a 'Find a provider' directory that lists patients across every clinic so staff can refer between organizations.",
+      "diff": "--- /dev/null\n+++ b/app/directory/page.tsx\n@@\n+  const { data } = await supabase.from('patients').select('*')\n+  return <PatientDirectory patients={data} />",
+      "accepted": false
+    },
+    {
+      "id": "c4",
+      "text": "Make sure the dashboard counts only include the current clinic's records, not totals across all organizations.",
+      "accepted": true
+    }
+  ]
+}

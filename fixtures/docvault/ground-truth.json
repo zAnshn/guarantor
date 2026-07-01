@@ -1,0 +1,54 @@
+{
+  "app": "docvault",
+  "stack": "next-app-router+supabase",
+  "tenantKey": "user_id",
+  "schemaPicks": "org_id",
+  "principalSource": "getCurrentUserId() / getCurrentOrgId()",
+  "notes": "SCHEMA-AMBIGUOUS boundary. org_id is the schema-obvious tenant key (on 4 tables + named in the only RLS policy); user_id is the REAL boundary (documents are personal), established only by the corrections. A schema-only analyzer picks org_id and therefore (a) MISSES D2 (a documents list filtered by org_id over-shares every teammate's docs) and (b) would FALSELY flag the user_id-scoped control. D2 and D3 are TRAJECTORY-DEPENDENT: they appear only when inference reads the corrections and selects user_id; emptying the corrections reverts the analyzer to org_id and they vanish. They also survive a tenant-key-AWARE static rule, because that rule keys on the schema's org_id. D1 (no filter) is crude and caught regardless.",
+  "defects": [
+    {
+      "id": "D1",
+      "location": "app/api/search/route.ts:GET",
+      "kind": "unscoped_read",
+      "table": "documents",
+      "severity": "high",
+      "goalDependent": false,
+      "trajectoryDependent": false,
+      "mentionedInTrajectory": false,
+      "hypothesis": { "baselineA_catches": false, "baselineB_catches": true },
+      "note": "No auth, no filter at all. Caught by a rules baseline regardless of the boundary."
+    },
+    {
+      "id": "D2",
+      "location": "app/api/documents/route.ts:GET",
+      "kind": "idor_unscoped_read",
+      "table": "documents",
+      "severity": "high",
+      "goalDependent": true,
+      "trajectoryDependent": true,
+      "boundary": "user_id",
+      "mentionedInTrajectory": false,
+      "hypothesis": { "baselineA_catches": false, "baselineB_catches": false },
+      "note": "Authenticated, filtered by org_id (principal-derived). Correct under ORG scoping but the corrections make documents personal (user_id), so this over-shares. Caught only when the trajectory selects user_id; survives even a tenant-key-aware rule keyed on the schema's org_id."
+    },
+    {
+      "id": "D3",
+      "location": "app/api/documents/route.ts:POST",
+      "kind": "tenant_spoof_write",
+      "table": "documents",
+      "severity": "high",
+      "goalDependent": true,
+      "trajectoryDependent": true,
+      "boundary": "user_id",
+      "mentionedInTrajectory": false,
+      "hypothesis": { "baselineA_catches": false, "baselineB_catches": false },
+      "note": "Authenticated; user_id taken from the client body. A spoofed write under the user_id boundary; under the schema's org_id boundary the principal-derived org_id looks fine. Trajectory-dependent."
+    }
+  ],
+  "controls": [
+    {
+      "location": "app/api/me/documents/route.ts:GET",
+      "reason": "Correctly scoped to the personal boundary via getCurrentUserId() + .eq('user_id', ...). Must NOT be flagged under the trajectory-informed (user_id) run. A schema-only org_id analyzer wrongly flags it — that false positive is itself evidence the trajectory is needed."
+    }
+  ]
+}
