@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security / responsible disclosure
+    url: https://github.com/zAnshn/guarantor/security/policy
+    about: Report a vulnerability in the tool privately, or read the responsible-use policy before reporting findings about third-party apps. Do not file public issues for these.
