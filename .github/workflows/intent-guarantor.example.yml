@@ -1,13 +1,14 @@
-# Example: add Intent Guarantor's differential-enforcement gate to YOUR repo.
-# Copy this into your project's .github/workflows/. It runs on every PR, finds the
-# UNFIXED siblings of your team's own past data-access fixes, and surfaces them in the
-# GitHub "Security" tab + as inline PR annotations (via SARIF). Zero-LLM, no secrets.
-name: Intent Guarantor
+# TEMPLATE — copy this into YOUR repo's .github/workflows/ to add Intent Guarantor's
+# differential-enforcement gate. In YOUR project, change the trigger to `on: [pull_request]`
+# so it runs on every PR — it finds the UNFIXED siblings of your team's own past data-access
+# fixes and surfaces them in the "Security" tab + inline PR annotations (via SARIF). Zero-LLM.
+#
+# Here (the tool's own repo) it is `workflow_dispatch` only, so it does NOT run as CI —
+# running the analyzer against its own non-Supabase source is meaningless.
+name: Intent Guarantor (example)
 
 on:
-  pull_request:
-  push:
-    branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
