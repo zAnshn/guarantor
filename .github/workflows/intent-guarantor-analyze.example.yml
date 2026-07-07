@@ -7,9 +7,12 @@
 name: Intent Guarantor — Deep Analyze
 
 on:
-  workflow_dispatch: # run on demand
-  schedule:
-    - cron: "0 6 * * 1" # weekly, Monday 06:00 UTC
+  # TEMPLATE — manual-only in the tool's own repo (it needs an ANTHROPIC_API_KEY secret + a
+  # trajectory, and running the analyzer against its own non-Supabase source is meaningless).
+  # In YOUR repo, add a cost-conscious trigger such as:
+  #   schedule:
+  #     - cron: "0 6 * * 1"   # weekly, Monday 06:00 UTC — NOT on every push (LLM cost)
+  workflow_dispatch:
 
 permissions:
   contents: read
