@@ -2,9 +2,10 @@
 
 > This summarizes the measured evaluation of Intent Guarantor. The wild apps are **anonymized**
 > (`app-01`…`app-16`) because their raw defect labels quote code from real third-party repositories whose
-> vulnerabilities were never coordinated-disclosed. Numbers are from a **frozen, hand-adjudicated,
-> zero-LLM-at-score-time** gold corpus (deterministic and reproducible); every true positive was
-> adversarially refuted before being accepted.
+> vulnerabilities were never coordinated-disclosed. Numbers are from a **frozen, LLM-adjudicated,
+> zero-LLM-at-score-time** gold corpus (deterministic and reproducible). The labels were set by LLM
+> agents under a fixed rubric, not by hand; the three pinned defects were each challenged by three
+> adversarial refuter agents, and the remaining true positives are single-pass labels.
 
 ## The thesis (SPEC §2) — CONFIRMED
 
@@ -81,8 +82,9 @@ what paid — reporting the negatives too:
   (a non-result, not a clean bill).
 - **Precision is architecture-dependent:** high on immature/client-trusting apps, low on well-architected
   (interprocedural-guard or RLS-first) ones in the default deterministic mode.
-- **Wild labels are LLM-adjudicated + adversarially-refuted**, not human-hunted for every finding (the 3
-  hard-pinned defects are the human-verified 3-0 anchors); they are frozen and scored deterministically.
+- **Wild labels are LLM-adjudicated**, not human-adjudicated. The 3 hard-pinned defects are the anchors:
+  each survived three adversarial refuter agents (3-0). The other true positives are single-pass labels
+  and can be individually wrong. All labels are frozen and scored deterministically.
 
 ## Reproducing
 

@@ -1,5 +1,5 @@
 {
-  "description": "SCORED real-app kill-test: 4 hand-labeled public Next.js+Supabase repos. Labels in killtest/real-labels/ (committed); code re-cloned into .realcorpus/ (gitignored). See docs/REAL-KILLTEST.md for the labeling methodology + verdict. Run with GUARANTOR_PROVIDER=mock (the labels were made against the deterministic mock-provider findings).",
+  "description": "SCORED real-app kill-test: 4 agent-labeled public Next.js+Supabase repos. Labels in killtest/real-labels/ (committed); code re-cloned into .realcorpus/ (gitignored). See docs/REAL-KILLTEST.md for the labeling methodology + verdict. Run with GUARANTOR_PROVIDER=mock (the labels were made against the deterministic mock-provider findings).",
   "apps": [
     {
       "id": "app-13",

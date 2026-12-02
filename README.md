@@ -124,8 +124,8 @@ and that's a considered call:
   most precise on are the least likely to pay.
 - The genuinely **un-served idea is the `sweep`** (differential enforcement over a repo's own fix
   history). That's a capability worth having in the open, and the honest home for it.
-- As a **research result**, the thesis held up under adversarial evaluation on a frozen, hand-adjudicated
-  corpus, with the failure modes measured and reported, not hidden.
+- As a **research result**, the thesis held up under adversarial evaluation on a frozen corpus adjudicated
+  by LLM agents under a fixed rubric, with the failure modes measured and reported, not hidden.
 
 So: use the `sweep` as a free CI guardrail if you ship multi-tenant Supabase/Next.js; read
 `docs/RESULTS.md` if you care about the method and its measured limits. Don't expect an "audit any repo"
@@ -133,8 +133,8 @@ tool — it isn't one, and doesn't pretend to be.
 
 ## A note on the evaluation corpus
 
-The precision/recall numbers come from a frozen, hand-adjudicated corpus of **real third-party GitHub
-apps**. Those raw labels name and quote code from repositories whose vulnerabilities were **never
+The precision/recall numbers come from a frozen corpus of **real third-party GitHub
+apps**, adjudicated by LLM agents under a fixed rubric and not by hand. Those raw labels name and quote code from repositories whose vulnerabilities were **never
 coordinated-disclosed to their authors**, so they are **intentionally kept private** — publishing them
 would be an attack map for live apps. This repo ships the tool, the synthetic fixtures, and the
 **aggregate, anonymized** results (`docs/RESULTS.md`); the wild-app labels are not included.
